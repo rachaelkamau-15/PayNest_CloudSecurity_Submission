@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-03T01:12:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="paynest-secure-architecture" name="PayNest Architecture">
+    <mxGraphModel dx="1680" dy="1060" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1660" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Header -->
+        <mxCell id="title" value="PayNest Technologies – Secure Cloud Environment" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontStyle=1;fontColor=#17324D;" vertex="1" parent="1">
+          <mxGeometry x="40" y="14" width="1580" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="AWS Region: us-east-1  |  VPC: paynest-lab-vpc (vpc-0b122c53243f7e3f9)  |  Status: Implementation in Progress" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="48" width="1580" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- External Internet Users -->
+        <mxCell id="internet" value="&lt;b&gt;Internet Users&lt;/b&gt;&lt;br/&gt;HTTPS / HTTP Entry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=13;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="560" y="88" width="240" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- VPC Container -->
+        <mxCell id="vpc" value="VPC: paynest-lab-vpc  |  vpc-0b122c53243f7e3f9  |  IPv4: 10.10.0.0/16  |  us-east-1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeWidth=2;strokeColor=#17324D;fillColor=#FFFFFF;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fontStyle=1;fontSize=15;fontColor=#17324D;" vertex="1" parent="1">
+          <mxGeometry x="30" y="175" width="1310" height="740" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Regional & Account Services Container -->
+        <mxCell id="aws_services" value="AWS Regional &amp; Account Services" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeWidth=2;strokeColor=#64748B;fillColor=#F8FAFC;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=14;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="175" width="260" height="740" as="geometry" />
+        </mxCell>
+
+        <!-- Left VPC Routing / Edge Column -->
+        <mxCell id="igw" value="&lt;b&gt;Internet Gateway&lt;/b&gt;&lt;br/&gt;paynest-lab-igw&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="50" y="232" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="rtb_pub" value="&lt;b&gt;Public Route Table&lt;/b&gt;&lt;br/&gt;paynest-lab-rtb-public&lt;br/&gt;0.0.0.0/0 → IGW&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="50" y="355" width="190" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="rtb_priv" value="&lt;b&gt;Private Route Tables&lt;/b&gt;&lt;br/&gt;paynest-lab-rtb-private1-us-east-1a&lt;br/&gt;paynest-lab-rtb-private2-us-east-1b&lt;br/&gt;Local VPC + S3 VPCE&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="50" y="485" width="190" height="118" as="geometry" />
+        </mxCell>
+
+        <!-- Application Load Balancer -->
+        <mxCell id="alb" value="&lt;b&gt;Application Load Balancer&lt;/b&gt;&lt;br/&gt;paynest-alb  |  Internet-facing  |  IPv4&lt;br/&gt;Listener: HTTP:80 → PayNest-App-TG&lt;br/&gt;SG: PayNest-ALB-SG (sg-08e982a3d8265824e)&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="515" y="220" width="330" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Availability Zone 1 -->
+        <mxCell id="az1" value="Availability Zone: us-east-1a" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeColor=#7C8B99;fillColor=#F7F9FB;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="270" y="375" width="395" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="pub1" value="&lt;b&gt;Public Subnet 1&lt;/b&gt;&lt;br/&gt;paynest-lab-subnet-public1-us-east-1a&lt;br/&gt;ALB Network Mapping&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="285" y="420" width="175" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="priv1" value="&lt;b&gt;Private Subnet 1&lt;/b&gt;&lt;br/&gt;paynest-lab-subnet-private1-us-east-1a&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="478" y="420" width="172" height="405" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2" value="&lt;b&gt;EC2: PayNest-App-Server&lt;/b&gt;&lt;br/&gt;Amazon Linux 2023&lt;br/&gt;Private IP Only | IMDSv2&lt;br/&gt;SG: PayNest-App-SG&lt;br/&gt;&lt;i&gt;PLANNED – Not Launched&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="490" y="495" width="148" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="iam_profile" value="&lt;b&gt;IAM Instance Profile&lt;/b&gt;&lt;br/&gt;AmazonSSMManagedInstanceCore&lt;br/&gt;+ Least-Privilege S3 Policy&lt;br/&gt;&lt;i&gt;PLANNED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontSize=10.5;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="490" y="675" width="148" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Availability Zone 2 -->
+        <mxCell id="az2" value="Availability Zone: us-east-1b" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeColor=#7C8B99;fillColor=#F7F9FB;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="700" y="375" width="395" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="pub2" value="&lt;b&gt;Public Subnet 2&lt;/b&gt;&lt;br/&gt;paynest-lab-subnet-public2-us-east-1b&lt;br/&gt;ALB Network Mapping&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="715" y="420" width="175" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="priv2" value="&lt;b&gt;Private Subnet 2&lt;/b&gt;&lt;br/&gt;paynest-lab-subnet-private2-us-east-1b&lt;br/&gt;Reserved / HA Capacity&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="908" y="420" width="172" height="405" as="geometry" />
+        </mxCell>
+        <mxCell id="ssm_vpce" value="&lt;b&gt;SSM Interface Endpoints&lt;/b&gt;&lt;br/&gt;ssm / ssmmessages / ec2messages&lt;br/&gt;PrivateLink (Optional)&lt;br/&gt;&lt;i&gt;PLANNED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontSize=10.5;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="920" y="510" width="148" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="ha_standby" value="&lt;b&gt;HA / Multi-AZ Standby&lt;/b&gt;&lt;br/&gt;Future App / RDS Subnet&lt;br/&gt;&lt;i&gt;RESERVED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#94A3B8;strokeWidth=1.5;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="920" y="675" width="148" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Right VPC Column: S3 Gateway Endpoint -->
+        <mxCell id="s3ep" value="&lt;b&gt;S3 Gateway Endpoint&lt;/b&gt;&lt;br/&gt;paynest-lab-vpce-s3&lt;br/&gt;Attached to Private RTBs&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="715" width="190" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Regional & Account Services Items -->
+        <mxCell id="trail" value="&lt;b&gt;AWS CloudTrail&lt;/b&gt;&lt;br/&gt;CloudSecurityLab-Trail&lt;br/&gt;Multi-Region | Log Validation On&lt;br/&gt;&lt;i&gt;CREATED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="230" width="220" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="sec_mon" value="&lt;b&gt;GuardDuty &amp; AWS Config&lt;/b&gt;&lt;br/&gt;Threat &amp; Compliance Monitoring&lt;br/&gt;&lt;i&gt;PLANNED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="365" width="220" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ssm" value="&lt;b&gt;AWS Systems Manager&lt;/b&gt;&lt;br/&gt;Session Manager (No Inbound SSH)&lt;br/&gt;&lt;i&gt;PLANNED&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="518" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="data" value="&lt;b&gt;Private Data Tier&lt;/b&gt;&lt;br/&gt;S3 Data Bucket / RDS&lt;br/&gt;Encrypted | Block Public Access&lt;br/&gt;&lt;i&gt;PLANNED – Not Deployed&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontSize=12;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="712" width="220" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Connectors -->
+        <mxCell id="e1" value="HTTP / HTTPS (80 / 443)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#334155;" edge="1" parent="1" source="internet" target="alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="Public Route (0.0.0.0/0)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#334155;" edge="1" parent="1" source="igw" target="alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="ALB Mapping" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#334155;" edge="1" parent="1" source="alb" target="pub1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="598" y="352" />
+              <mxPoint x="373" y="352" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="ALB Mapping" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#334155;" edge="1" parent="1" source="alb" target="pub2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="763" y="352" />
+              <mxPoint x="803" y="352" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="HTTP:80 (ALB SG → App SG)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=block;endFill=1;strokeColor=#B85450;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#B85450;" edge="1" parent="1" source="pub1" target="ec2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="373" y="568" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="SSM Session Path (Planned)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=block;endFill=1;strokeColor=#B85450;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#B85450;" edge="1" parent="1" source="ec2" target="ssm_vpce">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="682" y="568" />
+              <mxPoint x="682" y="573" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="PrivateLink" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=block;endFill=1;strokeColor=#B85450;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#B85450;" edge="1" parent="1" source="ssm_vpce" target="ssm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="Private S3 Route (via Private RTB)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=block;endFill=1;strokeColor=#40566B;strokeWidth=1.5;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#334155;" edge="1" parent="1" source="ec2" target="s3ep">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="682" y="611" />
+              <mxPoint x="682" y="882" />
+              <mxPoint x="1220" y="882" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="Private S3 Access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=block;endFill=1;strokeColor=#40566B;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#FFFFFF;fontSize=11;fontColor=#334155;" edge="1" parent="1" source="s3ep" target="data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Footer Legend -->
+        <mxCell id="legend_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="932" width="1600" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green" value="Created &amp; Verified" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="944" width="145" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_blue" value="Configured Network / ALB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="944" width="180" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_amber" value="Public Edge / Subnets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="405" y="944" width="165" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_red" value="Planned / Not Deployed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="585" y="944" width="170" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_lines" value="Solid arrows = Active / Created paths     |     Dashed arrows = Planned paths" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11.5;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="780" y="944" width="830" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_sec" value="Security Posture: No public IP on app EC2  •  No inbound SSH/RDP  •  Least-privilege SG chaining (PayNest-ALB-SG → PayNest-App-SG)  •  IMDSv2 enforced  •  Encrypted S3/EBS &amp; Block Public Access" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11.5;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="50" y="980" width="1560" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

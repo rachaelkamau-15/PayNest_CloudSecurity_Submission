@@ -1,0 +1,171 @@
+# ==============================================================================
+# PayNest Technologies – AWS CLI Verification & Reference Command Log
+# Region: us-east-1
+# Profile: cloudsecurity-lab
+#
+# IMPORTANT:
+# - Sections 0–3 contain read-only verification commands for existing resources.
+# - Sections 4–7 contain post-launch / planned checks for later lab stages.
+# - These commands are reference checks, not proof that every step ran.
+#   Save your own terminal outputs/screenshots in 05_Evidence/.
+# - Never paste access keys, secret keys, passwords, or session tokens here.
+# ==============================================================================
+
+export AWS_PROFILE=cloudsecurity-lab
+export AWS_REGION=us-east-1
+
+# Populate verified resource IDs/ARNs from Section 1 & Section 3 before running
+# downstream commands (example VPC ID below matches 05_Evidence/vpc_subnets.png):
+export PAYNEST_VPC_ID="vpc-0b122c53243f7e3f9"
+export ALB_ARN="<ALB_ARN>"
+export TARGET_GROUP_ARN="<TARGET_GROUP_ARN>"
+export INSTANCE_ID="<INSTANCE_ID>"
+
+# ------------------------------------------------------------------------------
+# 0. Caller Identity & Profile Configuration
+# ------------------------------------------------------------------------------
+aws sts get-caller-identity --profile "$AWS_PROFILE"
+aws configure list --profile "$AWS_PROFILE"
+
+# ------------------------------------------------------------------------------
+# 1. VPC, Subnets, Route Tables, Internet Gateway & S3 Gateway Endpoint
+# ------------------------------------------------------------------------------
+# Inspect the PayNest VPC (tag:Name = paynest-lab-vpc)
+aws ec2 describe-vpcs \
+  --filters "Name=tag:Name,Values=paynest-lab-vpc" \
+  --query "Vpcs[].{VpcId:VpcId,Cidr:CidrBlock,State:State,Name:Tags[?Key=='Name']|[0].Value}" \
+  --output table \
+  --region "$AWS_REGION"
+
+# Inspect subnets, AZs, CIDRs, and public IP auto-assign settings
+aws ec2 describe-subnets \
+  --filters "Name=vpc-id,Values=$PAYNEST_VPC_ID" \
+  --query "Subnets[].{SubnetId:SubnetId,AZ:AvailabilityZone,Cidr:CidrBlock,PublicIP:MapPublicIpOnLaunch,Name:Tags[?Key=='Name']|[0].Value}" \
+  --output table \
+  --region "$AWS_REGION"
+
+# Inspect route tables, associations, and routes
+aws ec2 describe-route-tables \
+  --filters "Name=vpc-id,Values=$PAYNEST_VPC_ID" \
+  --query "RouteTables[].{RouteTableId:RouteTableId,Name:Tags[?Key=='Name']|[0].Value,Routes:Routes[].{Dest:DestinationCidrBlock,Gateway:GatewayId,VpcEndpoint:VpcEndpointId,State:State}}" \
+  --region "$AWS_REGION"
+
+# Inspect Internet Gateway attachment
+aws ec2 describe-internet-gateways \
+  --filters "Name=attachment.vpc-id,Values=$PAYNEST_VPC_ID" \
+  --query "InternetGateways[].{IgwId:InternetGatewayId,Name:Tags[?Key=='Name']|[0].Value,Attachments:Attachments}" \
+  --region "$AWS_REGION"
+
+# Inspect S3 Gateway endpoint (paynest-lab-vpce-s3)
+aws ec2 describe-vpc-endpoints \
+  --filters "Name=vpc-id,Values=$PAYNEST_VPC_ID" \
+  --query "VpcEndpoints[].{Id:VpcEndpointId,Service:ServiceName,Type:VpcEndpointType,State:State,RouteTables:RouteTableIds}" \
+  --region "$AWS_REGION"
+
+# Check whether VPC Flow Logs are enabled
+aws ec2 describe-flow-logs \
+  --filter "Name=resource-id,Values=$PAYNEST_VPC_ID" \
+  --region "$AWS_REGION"
+
+# ------------------------------------------------------------------------------
+# 2. Security Groups (Verify Least Privilege & No Public SSH/RDP)
+# ------------------------------------------------------------------------------
+aws ec2 describe-security-groups \
+  --filters "Name=vpc-id,Values=$PAYNEST_VPC_ID" \
+  --query "SecurityGroups[].{GroupId:GroupId,GroupName:GroupName,Ingress:IpPermissions,Egress:IpPermissionsEgress}" \
+  --region "$AWS_REGION"
+
+# Audit for any security group in the VPC allowing 0.0.0.0/0 on SSH (22) or RDP (3389)
+aws ec2 describe-security-groups \
+  --filters "Name=vpc-id,Values=$PAYNEST_VPC_ID" \
+  --query "SecurityGroups[?IpPermissions[?(FromPort==\`22\` || FromPort==\`3389\`) && IpRanges[?CidrIp=='0.0.0.0/0']]].{GroupId:GroupId,GroupName:GroupName}" \
+  --output table \
+  --region "$AWS_REGION"
+
+# ------------------------------------------------------------------------------
+# 3. Application Load Balancer, Target Group, Listeners & Target Health
+# ------------------------------------------------------------------------------
+aws elbv2 describe-load-balancers \
+  --names paynest-alb \
+  --query "LoadBalancers[].{Name:LoadBalancerName,Arn:LoadBalancerArn,DNS:DNSName,Scheme:Scheme,State:State.Code,VpcId:VpcId,SecurityGroups:SecurityGroups}" \
+  --region "$AWS_REGION"
+
+aws elbv2 describe-load-balancer-attributes \
+  --load-balancer-arn "$ALB_ARN" \
+  --region "$AWS_REGION"
+
+aws elbv2 describe-target-groups \
+  --names PayNest-App-TG \
+  --query "TargetGroups[].{Name:TargetGroupName,Arn:TargetGroupArn,Port:Port,Protocol:Protocol,TargetType:TargetType,HealthPath:HealthCheckPath}" \
+  --region "$AWS_REGION"
+
+aws elbv2 describe-listeners \
+  --load-balancer-arn "$ALB_ARN" \
+  --query "Listeners[].{ListenerArn:ListenerArn,Port:Port,Protocol:Protocol,DefaultActions:DefaultActions}" \
+  --region "$AWS_REGION"
+
+# Check target registration & health once PayNest-App-Server is launched
+aws elbv2 describe-target-health \
+  --target-group-arn "$TARGET_GROUP_ARN" \
+  --region "$AWS_REGION"
+
+# ------------------------------------------------------------------------------
+# 4. Private EC2 Instance & SSM Readiness (Post-Launch Verification)
+# ------------------------------------------------------------------------------
+aws ec2 describe-instances \
+  --filters "Name=tag:Name,Values=PayNest-App-Server" \
+  --query "Reservations[].Instances[].{InstanceId:InstanceId,State:State.Name,PrivateIp:PrivateIpAddress,PublicIp:PublicIpAddress,SubnetId:SubnetId,IamProfile:IamInstanceProfile.Arn}" \
+  --region "$AWS_REGION"
+
+# Confirm IMDSv2 is required (HttpTokens should equal "required")
+aws ec2 describe-instances \
+  --instance-ids "$INSTANCE_ID" \
+  --query "Reservations[].Instances[].MetadataOptions" \
+  --region "$AWS_REGION"
+
+# Confirm EBS volumes attached to the instance are encrypted
+aws ec2 describe-volumes \
+  --filters "Name=attachment.instance-id,Values=$INSTANCE_ID" \
+  --query "Volumes[].{VolumeId:VolumeId,Encrypted:Encrypted,KmsKeyId:KmsKeyId,State:State}" \
+  --output table \
+  --region "$AWS_REGION"
+
+# Confirm EC2 instance is registered and online in AWS Systems Manager
+aws ssm describe-instance-information \
+  --filters "Key=InstanceIds,Values=$INSTANCE_ID" \
+  --region "$AWS_REGION"
+
+# ------------------------------------------------------------------------------
+# 5. IAM Role & Policy Verification (Read-Only)
+# ------------------------------------------------------------------------------
+aws iam list-users --query "Users[].{UserName:UserName,CreateDate:CreateDate}" --output table
+
+aws iam list-attached-role-policies --role-name "<PAYNEST_EC2_ROLE_NAME>"
+
+# Validate local policy templates before creating/attaching (see 04_IAM_Policies/)
+# aws accessanalyzer validate-policy \
+#   --policy-type IDENTITY_POLICY \
+#   --policy-document file://04_IAM_Policies/Custom-IAM-Policies.json \
+#   --region "$AWS_REGION"
+
+# ------------------------------------------------------------------------------
+# 6. S3 Data Tier Security Checks (Commented Until Bucket Is Approved/Created)
+# ------------------------------------------------------------------------------
+# Choose a globally unique bucket name first; do not run until approved.
+# aws s3api create-bucket --bucket "<UNIQUE_BUCKET_NAME>" --region "$AWS_REGION"
+# aws s3api get-public-access-block --bucket "<UNIQUE_BUCKET_NAME>"
+# aws s3api get-bucket-encryption --bucket "<UNIQUE_BUCKET_NAME>"
+# aws s3api get-bucket-versioning --bucket "<UNIQUE_BUCKET_NAME>"
+# aws s3api get-bucket-policy-status --bucket "<UNIQUE_BUCKET_NAME>"
+
+# ------------------------------------------------------------------------------
+# 7. Logging, Monitoring & Threat Detection (CloudTrail, GuardDuty, Config)
+# ------------------------------------------------------------------------------
+aws cloudtrail describe-trails --region "$AWS_REGION"
+aws cloudtrail get-trail-status \
+  --name CloudSecurityLab-Trail \
+  --region "$AWS_REGION"
+
+# Planned monitoring checks (GuardDuty & AWS Config)
+aws guardduty list-detectors --region "$AWS_REGION"
+aws configservice describe-configuration-recorder-status --region "$AWS_REGION"
